@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Eomn ❤️ Shorna</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html,
+        body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: #000;
+        }
+
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        canvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+
+        /* =========================
+           CENTER NAME
+        ========================= */
+
+        .names {
+            position: fixed;
+
+            left: 50%;
+            top: 50%;
+
+            transform: translate(-50%, -50%);
+
+            color: white;
+
+            font-family:
+                "Segoe Script",
+                "Brush Script MT",
+                cursive;
+
+            font-size: clamp(25px, 5vw, 60px);
+
+            font-weight: bold;
+
+            white-space: nowrap;
+
+            z-index: 10;
+
+            text-shadow:
+                0 0 5px white,
+                0 0 10px #ff69b4,
+                0 0 20px #ff1493,
+                0 0 40px #ff1493,
+                0 0 80px #ff1493;
+
+            animation:
+                nameGlow 2s ease-in-out infinite alternate;
+        }
+
+
+        @keyframes nameGlow {
+
+            from {
+                opacity: 0.75;
+
+                transform:
+                    translate(-50%, -50%)
+                    scale(1);
+            }
+
+            to {
+                opacity: 1;
+
+                transform:
+                    translate(-50%, -50%)
+                    scale(1.06);
+            }
+        }
+
+
+        /* =========================
+           MOBILE
+        ========================= */
+
+        @media (max-width: 480px) {
+
+            .names {
+                font-size: 24px;
+            }
+
+        }
+
+
+        /* =========================
+           TABLET
+        ========================= */
+
+        @media (min-width: 481px)
+        and (max-width: 768px) {
+
+            .names {
+                font-size: 35px;
+            }
+
+        }
+    </style>
+</head>
+
+
+<body>
+
+    <canvas id="canvas"></canvas>
+
+    <div class="names">
+        Emon ♡ Shorna
+    </div>
+
+
+    <script>
+
+        const canvas =
+            document.getElementById("canvas");
+
+        const ctx =
+            canvas.getContext("2d");
+
+
+        /* =====================================
+           CANVAS
+        ===================================== */
+
+        let width;
+        let height;
+
+        let centerX;
+        let centerY;
+
+        let scale;
+
+
+        function resize() {
+
+            width =
+                window.innerWidth;
+
+            height =
+                window.innerHeight;
+
+
+            const dpr =
+                Math.min(
+                    window.devicePixelRatio || 1,
+                    2
+                );
+
+
+            canvas.width =
+                width * dpr;
+
+            canvas.height =
+                height * dpr;
+
+
+            canvas.style.width =
+                width + "px";
+
+            canvas.style.height =
+                height + "px";
+
+
+            ctx.setTransform(
+                dpr,
+                0,
+                0,
+                dpr,
+                0,
+                0
+            );
+
+
+            centerX =
+                width / 2;
+
+            centerY =
+                height / 2;
+
+
+            scale =
+                Math.min(
+                    width,
+                    height
+                ) / 32;
+        }
+
+
+        resize();
+
+
+        window.addEventListener(
+            "resize",
+            resize
+        );
+
+
+        /* =====================================
+           HEART EQUATION
+        ===================================== */
+
+        function heartPoint(t) {
+
+            const x =
+                16 *
+                Math.pow(
+                    Math.sin(t),
+                    3
+                );
+
+
+            const y =
+                13 * Math.cos(t)
+                - 5 * Math.cos(2 * t)
+                - 2 * Math.cos(3 * t)
+                - Math.cos(4 * t);
+
+
+            return {
+
+                x: x * scale,
+
+                y: -y * scale
+
+            };
+        }
+
+
+        /* =====================================
+           SETTINGS
+        ===================================== */
+
+        const loveText =
+            "love";
+
+
+        const totalTexts =
+            100;
+
+
+        let movement =
+            0;
+
+
+        /* =====================================
+           BACKGROUND PARTICLES
+        ===================================== */
+
+        const particles = [];
+
+
+        function createParticles() {
+
+            particles.length = 0;
+
+
+            const amount =
+                Math.min(
+                    100,
+                    Math.floor(
+                        width * height / 12000
+                    )
+                );
+
+
+            for (
+                let i = 0;
+                i < amount;
+                i++
+            ) {
+
+                particles.push({
+
+                    x:
+                        Math.random() * width,
+
+                    y:
+                        Math.random() * height,
+
+                    size:
+                        Math.random() * 2 + 0.5,
+
+                    speed:
+                        Math.random() * 0.3 + 0.1,
+
+                    opacity:
+                        Math.random() * 0.7 + 0.2
+
+                });
+
+            }
+        }
+
+
+        createParticles();
+
+
+        window.addEventListener(
+            "resize",
+            createParticles
+        );
+
+
+        function drawParticles() {
+
+            for (
+                const particle of particles
+            ) {
+
+                particle.y -=
+                    particle.speed;
+
+
+                if (
+                    particle.y < 0
+                ) {
+
+                    particle.y =
+                        height;
+
+                }
+
+
+                ctx.beginPath();
+
+
+                ctx.arc(
+                    particle.x,
+                    particle.y,
+                    particle.size,
+                    0,
+                    Math.PI * 2
+                );
+
+
+                ctx.fillStyle =
+                    `rgba(255,105,180,${particle.opacity})`;
+
+
+                ctx.shadowColor =
+                    "#ff1493";
+
+                ctx.shadowBlur =
+                    8;
+
+
+                ctx.fill();
+
+            }
+        }
+
+
+        /* =====================================
+           FLOATING HEARTS
+        ===================================== */
+
+        const floatingHearts = [];
+
+
+        function createHeart() {
+
+            floatingHearts.push({
+
+                x:
+                    Math.random() * width,
+
+                y:
+                    height + 30,
+
+                size:
+                    Math.random() * 12 + 5,
+
+                speed:
+                    Math.random() * 1.4 + 0.6,
+
+                drift:
+                    Math.random() * 1.2 - 0.6,
+
+                opacity:
+                    Math.random() * 0.7 + 0.3,
+
+                rotation:
+                    Math.random() * Math.PI * 2
+
+            });
+
+        }
+
+
+        setInterval(
+            createHeart,
+            220
+        );
+
+
+        function drawFloatingHearts() {
+
+            for (
+                let i =
+                    floatingHearts.length - 1;
+
+                i >= 0;
+
+                i--
+            ) {
+
+                const heart =
+                    floatingHearts[i];
+
+
+                heart.y -=
+                    heart.speed;
+
+
+                heart.x +=
+                    heart.drift;
+
+
+                heart.rotation +=
+                    0.02;
+
+
+                if (
+                    heart.y < -30
+                ) {
+
+                    floatingHearts.splice(
+                        i,
+                        1
+                    );
+
+                    continue;
+
+                }
+
+
+                ctx.save();
+
+
+                ctx.translate(
+                    heart.x,
+                    heart.y
+                );
+
+
+                ctx.rotate(
+                    heart.rotation
+                );
+
+
+                ctx.font =
+                    `${heart.size}px Arial`;
+
+
+                ctx.textAlign =
+                    "center";
+
+
+                ctx.textBaseline =
+                    "middle";
+
+
+                ctx.globalAlpha =
+                    heart.opacity;
+
+
+                ctx.fillStyle =
+                    "#ff69b4";
+
+
+                ctx.shadowColor =
+                    "#ff1493";
+
+
+                ctx.shadowBlur =
+                    12;
+
+
+                ctx.fillText(
+                    "♡♡",
+                    0,
+                    0
+                );
+
+
+                ctx.restore();
+
+            }
+        }
+
+
+        /* =====================================
+           HEART TEXT
+        ===================================== */
+
+        function drawHeartText() {
+
+            const fontSize =
+                Math.max(
+                    9,
+                    Math.min(
+                        15,
+                        Math.min(
+                            width,
+                            height
+                        ) / 55
+                    )
+                );
+
+
+            for (
+                let i = 0;
+                i < totalTexts;
+                i++
+            ) {
+
+                /*
+                Heart-এর চারপাশে চলাচল
+                */
+
+                const t =
+                    (
+                        i / totalTexts
+                        *
+                        Math.PI
+                        *
+                        2
+                        +
+                        movement
+                    )
+                    %
+                    (Math.PI * 2);
+
+
+                const point =
+                    heartPoint(t);
+
+
+                const next =
+                    heartPoint(
+                        t + 0.01
+                    );
+
+
+                const x =
+                    centerX +
+                    point.x;
+
+
+                const y =
+                    centerY +
+                    point.y;
+
+
+                let angle =
+                    Math.atan2(
+                        next.y - point.y,
+                        next.x - point.x
+                    );
+
+
+                /*
+                Text upside-down হবে না
+                */
+
+                if (
+                    angle > Math.PI / 2 ||
+                    angle < -Math.PI / 2
+                ) {
+
+                    angle += Math.PI;
+
+                }
+
+
+                ctx.save();
+
+
+                ctx.translate(
+                    x,
+                    y
+                );
+
+
+                ctx.rotate(
+                    angle
+                );
+
+
+                ctx.font =
+                    `bold ${fontSize}px Arial`;
+
+
+                ctx.textAlign =
+                    "center";
+
+
+                ctx.textBaseline =
+                    "middle";
+
+
+                /*
+                Glow breathing effect
+                */
+
+                const glow =
+                    7 +
+                    Math.sin(
+                        movement * 5
+                    ) * 3;
+
+
+                ctx.shadowColor =
+                    "#ff1493";
+
+
+                ctx.shadowBlur =
+                    glow;
+
+
+                ctx.fillStyle =
+                    "#ff9bd3";
+
+
+                ctx.fillText(
+                    loveText,
+                    0,
+                    0
+                );
+
+
+                ctx.restore();
+
+            }
+
+        }
+
+
+        /* =====================================
+           SPARKLES
+        ===================================== */
+
+        const sparkles = [];
+
+
+        function createSparkle() {
+
+            const angle =
+                Math.random() *
+                Math.PI *
+                2;
+
+
+            const distance =
+                scale *
+                (12 + Math.random() * 6);
+
+
+            sparkles.push({
+
+                x:
+                    centerX +
+                    Math.cos(angle) *
+                    distance,
+
+                y:
+                    centerY +
+                    Math.sin(angle) *
+                    distance,
+
+                life:
+                    1,
+
+                size:
+                    Math.random() * 3 + 1
+
+            });
+
+        }
+
+
+        setInterval(
+            createSparkle,
+            180
+        );
+
+
+        function drawSparkles() {
+
+            for (
+                let i =
+                    sparkles.length - 1;
+
+                i >= 0;
+
+                i--
+            ) {
+
+                const sparkle =
+                    sparkles[i];
+
+
+                sparkle.life -=
+                    0.025;
+
+
+                if (
+                    sparkle.life <= 0
+                ) {
+
+                    sparkles.splice(
+                        i,
+                        1
+                    );
+
+                    continue;
+
+                }
+
+
+                ctx.save();
+
+
+                ctx.globalAlpha =
+                    sparkle.life;
+
+
+                ctx.translate(
+                    sparkle.x,
+                    sparkle.y
+                );
+
+
+                ctx.strokeStyle =
+                    "#fff";
+
+
+                ctx.lineWidth =
+                    1;
+
+
+                ctx.shadowColor =
+                    "#ff69b4";
+
+
+                ctx.shadowBlur =
+                    12;
+
+
+                /*
+                Four-point sparkle
+                */
+
+                ctx.beginPath();
+
+                ctx.moveTo(
+                    0,
+                    -sparkle.size * 3
+                );
+
+                ctx.lineTo(
+                    0,
+                    sparkle.size * 3
+                );
+
+                ctx.moveTo(
+                    -sparkle.size * 3,
+                    0
+                );
+
+                ctx.lineTo(
+                    sparkle.size * 3,
+                    0
+                );
+
+                ctx.stroke();
+
+
+                ctx.restore();
+
+            }
+
+        }
+
+
+        /* =====================================
+           SOFT HEART GLOW
+        ===================================== */
+
+        function drawGlow() {
+
+            const pulse =
+                1 +
+                Math.sin(
+                    movement * 4
+                ) * 0.04;
+
+
+            const radius =
+                scale *
+                15 *
+                pulse;
+
+
+            const gradient =
+                ctx.createRadialGradient(
+                    centerX,
+                    centerY,
+                    0,
+                    centerX,
+                    centerY,
+                    radius
+                );
+
+
+            gradient.addColorStop(
+                0,
+                "rgba(255,20,147,0.10)"
+            );
+
+
+            gradient.addColorStop(
+                0.5,
+                "rgba(255,20,147,0.04)"
+            );
+
+
+            gradient.addColorStop(
+                1,
+                "rgba(255,20,147,0)"
+            );
+
+
+            ctx.fillStyle =
+                gradient;
+
+
+            ctx.fillRect(
+                0,
+                0,
+                width,
+                height
+            );
+
+        }
+
+
+        /* =====================================
+           MAIN ANIMATION
+        ===================================== */
+
+        function animate() {
+
+            /*
+            Clear screen
+            */
+
+            ctx.clearRect(
+                0,
+                0,
+                width,
+                height
+            );
+
+
+            /*
+            Background glow
+            */
+
+            drawGlow();
+
+
+            /*
+            Background stars
+            */
+
+            drawParticles();
+
+
+            /*
+            Heart-এর I love you
+            */
+
+            drawHeartText();
+
+
+            /*
+            Sparkle
+            */
+
+            drawSparkles();
+
+
+            /*
+            নিচ থেকে heart
+            */
+
+            drawFloatingHearts();
+
+
+            /*
+            Main movement
+            */
+
+            movement +=
+                0.002;
+
+
+            requestAnimationFrame(
+                animate
+            );
+
+        }
+
+
+        animate();
+
+    </script>
+
+</body>
+</html>
